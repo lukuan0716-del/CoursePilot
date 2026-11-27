@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoursePilot — 学习控制台</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div class="brand-text"><strong>CoursePilot</strong><small>LEARNING WORKSPACE</small></div>
+    </div>
+
+    <nav class="nav-group">
+      <div class="group-label">工作空间</div>
+      <button class="nav-item active" data-page="overview"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span><span>总览</span></button>
+      <button class="nav-item" data-page="courses"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.6h9.2A2.8 2.8 0 0 1 17 7.4v12H7.4A2.4 2.4 0 0 1 5 17z"/><path d="M8.4 8.4h4.8M8.4 12h4.8"/></svg></span><span>课程管理</span></button>
+      <button class="nav-item" data-page="accounts"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></span><span>账号管理</span><em class="nav-badge" id="navAccountCount">0</em></button>
+      <button class="nav-item" data-page="grades"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 19V11.4M11.6 19V5M18 19v-5.2"/><path d="M3.2 20.4h17.6"/></svg></span><span>成绩分析</span></button>
+      <button class="nav-item" data-page="tasks"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2l1.9 1.9L9.4 5"/><path d="M4 16.2l1.9 1.9L9.4 14"/><path d="M13 7.6h7M13 16.6h7"/></svg></span><span>学习任务</span><em class="nav-badge" id="navTaskCount">0</em></button>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="group-label">工具</div>
+      <button class="nav-item" data-page="automation"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="8.4" width="17.6" height="11.6" rx="2.4"/><path d="M8.4 8.4V6.6A2.2 2.2 0 0 1 10.6 4.4h2.8a2.2 2.2 0 0 1 2.2 2.2v1.8"/><path d="M3.2 13.4h17.6"/></svg></span><span>本地工具箱</span></button>
+      <button class="nav-item" data-page="data"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.2" rx="7.2" ry="3.1"/><path d="M4.8 6.2v5.8c0 1.7 3.2 3.1 7.2 3.1s7.2-1.4 7.2-3.1V6.2"/><path d="M4.8 12v5.8c0 1.7 3.2 3.1 7.2 3.1s7.2-1.4 7.2-3.1V12"/></svg></span><span>数据中心</span></button>
+      <button class="nav-item" data-page="logs"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.2" width="18" height="15.6" rx="2.6"/><path d="M7.6 10.2l2.4 2.4-2.4 2.4M13.2 15h3.6"/></svg></span><span>运行记录</span></button>
+      <button class="nav-item" data-page="settings"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.4h9M17.6 7.4h2.4M4 16.6h3.4M12 16.6h8"/><circle cx="15.3" cy="7.4" r="2.3"/><circle cx="9.6" cy="16.6" r="2.3"/></svg></span><span>设置</span></button>
+    </nav>
+
+    <div class="side-bottom">
+      <div class="local-card">
+        <b><i class="dot-live" id="wsDot"></i> 本地独立运行</b>
+        <p id="serviceLine">正在连接本地服务…</p>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">工作空间<span class="sep">/</span><b id="crumbName">总览</b></div>
+      <div class="top-actions">
+        <div class="account-switch">
+          <button class="account-trigger" id="accountTrigger">
+            <span class="avatar" id="activeAvatar">·</span>
+            <span class="who">
+              <b id="activeName">未添加账号</b>
+              <small><i class="status-dot" id="activeDot"></i><span id="activeStatus">点击添加</span></small>
+            </span>
+            <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9.4l5.6 5.6 5.6-5.6"/></svg></span>
+          </button>
+          <div class="account-menu" id="accountMenu">
+            <div class="menu-head">切换当前账号</div>
+            <div id="accountMenuList"></div>
+            <button class="add-account" id="menuAdd">＋ 添加平台账号（扫码登录）</button>
+          </div>
+        </div>
+        <button class="btn primary" id="quickAdd">＋ 添加账号</button>
+      </div>
+    </header>
+
+    <!-- ============================ 总览 ============================ -->
+    <section class="page active" id="page-overview">
+      <div class="heading">
+        <div><h1 id="greeting">学习总览</h1><p id="overviewSub">所有指标以最近一次成功同步为准。</p></div>
+        <div class="sync" id="lastSync">尚未同步</div>
+      </div>
+
+      <div class="grid stats">
+        <div class="panel stat">
+          <div class="stat-top"><span>课程总成绩</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 19V11.4M11.6 19V5M18 19v-5.2"/><path d="M3.2 20.4h17.6"/></svg></span></div>
+          <div class="stat-value" id="statTotal">—</div>
+          <div class="stat-foot" id="statTotalFoot">等待同步</div>
+        </div>
+        <div class="panel stat">
+          <div class="stat-top"><span>知识点掌握度</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l1.9 5.3 5.3 1.9-5.3 1.9L12 18l-1.9-5.3L4.8 10.8l5.3-1.9z"/></svg></span></div>
+          <div class="stat-value" id="statMastery">—</div>
+          <div class="stat-foot" id="statMasteryFoot">等待同步</div>
+        </div>
+        <div class="panel stat">
+          <div class="stat-top"><span>学习进度</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></svg></span></div>
+          <div class="stat-value" id="statProgress">—</div>
+          <div class="stat-foot" id="statProgressFoot">等待同步</div>
+        </div>
+        <div class="panel stat">
+          <div class="stat-top"><span>课程数量</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.6h9.2A2.8 2.8 0 0 1 17 7.4v12H7.4A2.4 2.4 0 0 1 5 17z"/><path d="M8.4 8.4h4.8M8.4 12h4.8"/></svg></span></div>
+          <div class="stat-value" id="statCourses">—</div>
+          <div class="stat-foot" id="statCoursesFoot">当前账号</div>
+        </div>
+      </div>
+
+      <div class="grid content">
+        <div class="panel">
+          <div class="panel-title"><h2>成绩构成</h2><span id="scoreHint">五项权重以平台实际配置为准</span></div>
+          <div class="score-layout">
+            <div class="donut" id="donut">
+              <div class="donut-inner"><b id="donutValue">—</b><small>当前总分</small></div>
+            </div>
+            <div class="score-lines" id="scoreLines"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h2>近期任务</h2><span id="taskHint">—</span></div>
+          <div class="tasks" id="overviewTasks"></div>
+        </div>
+      </div>
+
+      <div class="grid bottom-grid">
+        <div class="panel">
+          <div class="panel-title"><h2>快捷操作</h2><span>本地执行，不需要 Agent</span></div>
+          <div class="quick-actions">
+            <button class="quick" data-go="accounts"><div class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg></div><b>管理账号</b><small>扫码登录、切换、校验</small></button>
+            <button class="quick" id="quickSyncAll"><div class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.4 4.4v4.4H16"/></svg></div><b>一键同步</b><small>课程 → 成绩 → 任务</small></button>
+            <button class="quick" data-go="grades"><div class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 19V11.4M11.6 19V5M18 19v-5.2"/><path d="M3.2 20.4h17.6"/></svg></div><b>成绩明细</b><small>五项得分与权重</small></button>
+            <button class="quick" data-go="logs"><div class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.2" width="18" height="15.6" rx="2.6"/><path d="M7.6 10.2l2.4 2.4-2.4 2.4M13.2 15h3.6"/></svg></div><b>运行记录</b><small>实时查看请求与异常</small></button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h2>已连接账号</h2><span><a href="#" data-go="accounts" class="link">管理</a></span></div>
+          <div class="account-list" id="overviewAccounts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 课程 ============================ -->
+    <section class="page" id="page-courses">
+      <div class="heading">
+        <div><h1>课程管理</h1><p>从当前账号的平台接口读取课程，数据存放在本地 SQLite。</p></div>
+        <button class="btn primary" id="syncCourses">同步课程</button>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>我的课程</h2><span id="coursesHint">未同步</span></div>
+        <div class="course-grid" id="courseGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 账号 ============================ -->
+    <section class="page" id="page-accounts">
+      <div class="heading">
+        <div><h1>账号管理</h1><p>每个账号独立保存登录态，切换账号不会覆盖其他账号的 Cookie。</p></div>
+        <button class="btn primary" id="addFromAccounts">＋ 扫码添加账号</button>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>平台账号</h2><span>凭据以 Windows DPAPI 加密存储，数据库中不含明文</span></div>
+        <table class="table">
+          <thead><tr><th style="width:30%">平台 / 账号</th><th>登录方式</th><th>令牌状态</th><th>最近登录</th><th style="width:280px">操作</th></tr></thead>
+          <tbody id="accountRows"></tbody>
+        </table>
+        <div class="footnote">账号隔离：每次平台请求都由后端按 account_id 取出该账号自己的凭据，新建独立 Session，不存在全局共享 Cookie。</div>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>可接入平台</h2><span>适配器状态</span></div>
+        <div class="platform-grid" id="platformGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 成绩 ============================ -->
+    <section class="page" id="page-grades">
+      <div class="heading">
+        <div><h1>成绩分析</h1><p>展示平台返回的原始分值、权重与排名，不做任何估算或改写。</p></div>
+        <button class="btn primary" id="syncScores">重新读取</button>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>成绩明细</h2><span id="gradesHint">—</span></div>
+        <div class="score-lines wide" id="gradeLines"></div>
+        <div class="notice" id="gradeNotice">成绩以平台接口返回为准；本地只做展示与历史快照，不写回平台。</div>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>历史快照</h2><span>每次同步都会留存一条</span></div>
+        <table class="table">
+          <thead><tr><th>采集时间</th><th>总分</th><th>班级排名</th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================ 任务 ============================ -->
+    <section class="page" id="page-tasks">
+      <div class="heading">
+        <div><h1>学习任务</h1><p>任务清单由平台接口返回，本地只做归集与展示。</p></div>
+        <button class="btn primary" id="syncTasks">同步任务</button>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>任务清单</h2><span id="tasksHint">未同步</span></div>
+        <table class="table">
+          <thead><tr><th>任务</th><th>类型</th><th>剩余</th><th>截止时间</th><th>得分</th></tr></thead>
+          <tbody id="taskRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================ 工具箱 ============================ -->
+    <section class="page" id="page-automation">
+      <div class="heading">
+        <div><h1>本地工具箱</h1><p>由本地 Python 服务直接执行固定功能，不依赖 Agent 或云端大模型。</p></div>
+        <span class="pill">本地执行架构</span>
+      </div>
+      <div class="grid stats">
+        <div class="panel tool"><b>一键全量同步</b><p class="stat-foot">课程 → 成绩 → 任务 → 进度，全部只读。</p><button class="btn" data-tool="syncAll">执行</button></div>
+        <div class="panel tool"><b>登录态体检</b><p class="stat-foot">校验当前账号 Cookie 是否仍然有效。</p><button class="btn" data-tool="verify">执行</button></div>
+        <div class="panel tool"><b>数据库备份</b><p class="stat-foot">生成一份可恢复的 SQLite 快照。</p><button class="btn" data-tool="backup">执行</button></div>
+        <div class="panel tool"><b>清空运行日志</b><p class="stat-foot">仅清理本地日志表，不影响账号与成绩。</p><button class="btn" data-tool="clearLogs">执行</button></div>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>执行输出</h2><span>最近一次结果</span></div>
+        <pre class="console" id="toolConsole">尚未执行任何工具。</pre>
+      </div>
+    </section>
+
+    <!-- ============================ 数据 ============================ -->
+    <section class="page" id="page-data">
+      <div class="heading"><div><h1>数据中心</h1><p>原始响应、标准化数据、历史快照与本地备份。</p></div></div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>数据分层</h2><span>平台原始数据 → 适配器标准化 → SQLite → 页面展示</span></div>
+        <div class="data-flow">
+          <div class="flow-node">平台接口<small>原始 JSON</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">适配器<small>标准化字段</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">SQLite<small>本地持久化</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-node">界面<small>展示与计算</small></div>
+        </div>
+        <div class="notice">每条记录都带 account_id 与同步时间，不同账号的数据在物理上分行存储，不会串线。</div>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>本地备份</h2><span><button class="btn mini" id="makeBackup">立即备份</button></span></div>
+        <table class="table">
+          <thead><tr><th>文件名</th><th>大小</th><th>创建时间</th></tr></thead>
+          <tbody id="backupRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================ 日志 ============================ -->
+    <section class="page" id="page-logs">
+      <div class="heading">
+        <div><h1>运行记录</h1><p>本地任务执行、登录阶段、接口异常与同步结果，实时推送。</p></div>
+        <button class="btn" id="refreshLogs">刷新</button>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>最近活动</h2><span id="logHint">—</span></div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+
+    <!-- ============================ 设置 ============================ -->
+    <section class="page" id="page-settings">
+      <div class="heading"><div><h1>设置</h1><p>本机存储、安全与运行参数。</p></div></div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>运行环境</h2><span>只读</span></div>
+        <table class="table kv">
+          <tbody id="settingsRows"></tbody>
+        </table>
+      </div>
+      <div class="panel wide-panel">
+        <div class="panel-title"><h2>安全设计</h2><span>已实现</span></div>
+        <div class="task"><div class="task-main"><b>凭据加密</b><small>Windows DPAPI（CryptProtectData），绑定当前 Windows 用户与机器；数据库被拷走也解不开。</small></div><span class="pill">已启用</span></div>
+        <div class="task"><div class="task-main"><b>前端不接触凭据</b><small>任何接口都不返回 Cookie 或密文，只返回账号展示信息与状态。</small></div><span class="pill">已启用</span></div>
+        <div class="task"><div class="task-main"><b>账号隔离</b><small>每次平台调用按 account_id 取独立凭据、新建独立 Session。</small></div><span class="pill">已启用</span></div>
+        <div class="task"><div class="task-main"><b>仅监听本机</b><small>服务绑定 127.0.0.1，不对外网开放。</small></div><span class="pill">已启用</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============================ 登录弹窗（双入口） ============================ -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>添加平台账号</h3>
+      <button class="close" id="closeModal" aria-label="关闭">×</button>
+    </div>
+
+    <div class="platform-tabs" id="platformTabs"></div>
+
+    <!-- 两个并列入口：扫码 / 账号密码，谁也不依赖谁 -->
+    <div class="login-modes" id="loginModes">
+      <button class="login-mode on" data-mode="qr">扫码登录</button>
+      <button class="login-mode" data-mode="oauth">短信登录</button>
+      <button class="login-mode" data-mode="password">账号密码登录</button>
+      <button class="login-mode" data-mode="token">Token 登录</button>
+    </div>
+
+    <div id="qrPane">
+      <div class="login-steps">
+        <div class="step active" data-step="1">1 · 获取二维码</div>
+        <div class="step" data-step="2">2 · 手机扫码</div>
+        <div class="step" data-step="3">3 · 保存账号</div>
+      </div>
+
+      <div class="qr-wrap">
+        <div class="qr-box" id="qrBox">
+          <div class="qr-skeleton" id="qrSkeleton">正在向平台申请二维码…</div>
+          <img id="qrImage" alt="登录二维码" hidden>
+          <div class="qr-mask" id="qrMask" hidden><span id="qrMaskText"></span></div>
+        </div>
+        <div class="qr-side">
+          <div class="qr-status" id="qrStatus">准备中</div>
+          <div class="qr-note" id="qrNote">二维码由平台实时下发，扫码后本机直接换取登录态。</div>
+          <button class="btn mini" id="refreshQr" hidden>重新生成二维码</button>
+          <button class="btn mini" id="toPwdMode" hidden>去账号密码登录</button>
+        </div>
+      </div>
+
+      <div class="notice">扫码成功后，凭据经 DPAPI 加密后写入本地数据库；浏览器端不会拿到任何 Cookie。</div>
+    </div>
+
+    <div id="pwdPane" hidden>
+      <div class="pwd-form">
+        <div class="pwd-sub" id="pwdSub">
+          <button class="on" data-sub="phone">手机号登录</button>
+          <button data-sub="code">学号 + 学校</button>
+        </div>
+        <label class="pwd-row">
+          <span id="pwdAccountLabel">账号（手机号）</span>
+          <input type="text" id="pwdAccount" autocomplete="username" placeholder="智慧树手机号">
+        </label>
+        <label class="pwd-row" id="pwdSchoolRow" hidden>
+          <span>学校</span>
+          <input type="text" id="pwdSchool" autocomplete="off"
+                 placeholder="输入学校名搜索，如：浙江大学" list="pwdSchoolList">
+          <datalist id="pwdSchoolList"></datalist>
+        </label>
+        <label class="pwd-row">
+          <span>密码</span>
+          <input type="password" id="pwdPassword" autocomplete="current-password" placeholder="登录密码">
+        </label>
+        <label class="pwd-row" id="pwdCaptchaRow" hidden style="display:flex;align-items:center;gap:8px">
+          <span>验证码</span>
+          <input type="text" id="pwdCaptcha" autocomplete="off" maxlength="6"
+                 placeholder="输入图中字符" style="flex:1">
+          <img id="pwdCaptchaImg" alt="点击刷新验证码" title="点击刷新"
+               style="height:36px;width:100px;object-fit:cover;cursor:pointer;
+                      border:1px solid #d5dee8;border-radius:6px;background:#fff">
+        </label>
+        <label class="pwd-save">
+          <input type="checkbox" id="pwdSave">
+          <span>保存密码并启用自动登录</span>
+        </label>
+        <div class="notice" id="pwdNotice">
+          默认不保存密码，只在本次登录时使用。勾选后密码将以 DPAPI 加密写入本机，
+          仅在令牌过期时自动重登一次，失败立即停止并提示人工处理。
+        </div>
+        <div class="pwd-msg" id="pwdMsg" hidden></div>
+        <button class="btn primary" id="pwdLoginBtn">登录</button>
+      </div>
+    </div>
+
+    <div id="tokenPane" hidden>
+      <div class="pwd-form">
+        <label class="pwd-row">
+          <span>Token（Bearer）</span>
+          <textarea id="tokenInput" rows="3" autocomplete="off" spellcheck="false"
+                    placeholder="粘贴浏览器 Network 里复制的 Bearer token（以 eyJ 开头）"></textarea>
+        </label>
+        <div class="notice">
+          本开源版只带智慧树适配器，该适配器不支持 Token 登录，
+          请用扫码登录或账号密码登录。Token 登录入口保留给实现
+          login_with_token 的适配器，当前平台调它会返回“不支持”。
+        </div>
+        <div class="pwd-msg" id="tokenMsg" hidden></div>
+        <button class="btn primary" id="tokenLoginBtn">登录</button>
+      </div>
+    </div>
+
+    <div id="oauthPane" hidden>
+      <div class="pwd-form">
+        <div class="notice">
+          本开源版只带智慧树适配器，该适配器不支持短信登录，
+          请用扫码登录或账号密码登录。
+        </div>
+        <div class="pwd-msg" id="oauthMsg" hidden></div>
+        <button class="btn primary" id="oauthOpenBtn">打开登录页</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="cancelModal">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============================ 一键刷课 ============================ -->
+<div class="drawer-backdrop" id="runDrawer">
+  <aside class="drawer">
+    <header class="drawer-head">
+      <div class="drawer-title">
+        <h3>一键刷课</h3>
+        <p id="runCourseName">—</p>
+      </div>
+      <button class="close" id="runClose" aria-label="关闭">×</button>
+    </header>
+
+    <div class="drawer-body">
+      <div class="run-status" id="runStatus">
+        <i class="run-dot" id="runDot"></i>
+        <div class="run-status-text">
+          <b id="runStateText">准备中</b>
+          <small id="runStateSub">正在读取课程与题目</small>
+        </div>
+        <span class="pill gray" id="runStatePill" hidden></span>
+      </div>
+
+      <div class="run-target" id="runTarget">
+        <span>目标</span>
+        <div class="seg" id="runTargetSeg">
+          <button class="on" data-target="90">达标 90</button>
+          <button data-target="100">满分 100</button>
+        </div>
+      </div>
+
+      <div class="run-stats" id="runStats"></div>
+      <div class="run-progress" id="runProgress" hidden><i id="runBar"></i></div>
+
+      <!-- 考试区：与知识点区分开展示。没有考试任务时整块隐藏，不影响原界面 -->
+      <div class="run-section-head" id="runExamHead" hidden>
+        <span>考试任务</span>
+        <span><span id="runExamHint">—</span>
+          <button class="btn mini" id="runReviewBtn" hidden>立即复核</button></span>
+      </div>
+      <div class="run-items" id="runExams" hidden></div>
+
+      <div class="run-section-head">
+        <span>知识点</span><span id="runItemsHint">—</span>
+      </div>
+      <div class="run-items" id="runItems"></div>
+
+      <div class="run-section-head"><span>执行日志</span><span id="runLogsHint">—</span></div>
+      <div class="run-logs" id="runLogs"></div>
+    </div>
+
+    <footer class="drawer-foot" id="runFoot"></footer>
+  </aside>
+</div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>

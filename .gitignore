@@ -1,0 +1,14 @@
+# CoursePilot — 本地数据不要推上 GitHub
+data/
+!.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-shm
+*.db-wal
+*.bak
+*.lnk
+desktop.ini
+.venv/
+venv/
